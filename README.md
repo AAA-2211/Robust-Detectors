@@ -1,7 +1,7 @@
 # DLC Assignment 1: Intrusion Detection on CIC-IDS2017
 
-Team: <TEAM NAME>
-Members: <Alina Sherubayeva>, <Adiyana Marat>, <Alina Ashirova>
+Team: <AAA>
+Members: <Alina_Sherubayeva>, <Adiyana_Marat>, <Alina_Ashirova>
 
 We build a leakage-free pipeline on CIC-IDS2017 and train three detectors
 (Logistic Regression, Gradient Boosting, MLP) for a binary task:
