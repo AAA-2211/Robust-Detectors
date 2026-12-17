@@ -1,75 +1,46 @@
-# DLC Assignment 1: Intrusion Detection on CIC-IDS2017
+# Assignment 1
 
-Team: AAA
-Members: Alina Sherubaeva, Adiyana, Alina Ashirova
+**Course:** Deep Learning in Cybersecurity  
+**Team AAA:**  Alina Sherubayeva, Adiyana Marat, Alina Ashirova
 
-We build a leakage-free pipeline on CIC-IDS2017 and train three detectors
-(Logistic Regression, Gradient Boosting, MLP) for a binary task:
-BENIGN = 0, any attack = 1.
+We use CIC-IDS2017 to classify network flows as benign (`0`) or attack (`1`). We keep the original attack labels for error analysis. The project compares logistic regression, histogram gradient boosting, and a PyTorch multilayer perceptron (MLP). It also measures what happens when exact copies cross the train–test boundary.
 
-## Files
+## Notebooks
 
-| File | What it does |
-|---|---|
-| `assignment1_1_2.ipynb` | Tasks 1-2: load the CSV files, clean them, look at the data |
-| `assignment1_3_4.ipynb` | Tasks 3-4: leakage-free split and preprocessing, baselines, MLP (3 seeds) |
-| `assignment1_5_6.ipynb` | Task 5: test evaluation and error analysis. Task 6: leakage experiment |
-| `report.pdf` | Report |
+| Notebook | Contents |
+| --- | --- |
+| [assignment1_1_2.ipynb](assignment1_1_2.ipynb) | Data audit, cleaning, stratified splits, train-only preprocessing, and overlap checks |
+| [assignment1_3_4.ipynb](assignment1_3_4.ipynb) | Baseline model selection and MLP training with three random seeds |
+| [assignment1_5_6.ipynb](assignment1_5_6.ipynb) | Threshold selection, test metrics, per-attack errors, and the leakage experiment |
 
+## Dataset and Colab setup
 
-## The dataset is not included
+1. Download `MachineLearningCSV.zip` and `MachineLearningCSV.md5` from the [CIC-IDS2017 dataset download page](https://cicresearch.ca/CICDataset/CIC-IDS-2017/). If both files are in `/content`, verify the archive in a Colab code cell with `!cd /content && md5sum -c MachineLearningCSV.md5`. An `OK` result confirms the archive matches the published checksum.
+2. Extract the archive. Upload the eight `.pcap_ISCX.csv` files directly to `/content` using Colab’s **Files → Upload**. The loading cell scans `/content` and prints `8 csv files found.` before it reads the data. Keep the dataset outside the repository and the submission archive.
+3. Use a Python 3.10+ runtime with pandas, NumPy, scikit-learn, PyTorch, matplotlib, joblib, and threadpoolctl. If an import is missing, run `%pip install pandas numpy scikit-learn torch matplotlib joblib threadpoolctl` in a code cell. The saved Tasks 3–4 run logs scikit-learn 1.6.1 and PyTorch 2.2.2 on a macOS x86-64 CPU. A CPU is sufficient. The assignment recommends 16 GB RAM for the full dataset. Runtime varies with the machine. In the saved Tasks 3–4 run, the final baseline fits and the three MLP runs took about 3.6 minutes combined, excluding the baseline search and data preparation.
 
-Download `MachineLearningCSV.zip` from the CIC-IDS2017 page and unzip it.
-Set `DATA` in the first code cell to the folder with the 8 CSV files
-(`MachineLearningCVE`). Do not copy the dataset into this repository.
+## Run order
 
-## How to run
+Run all three parts in **one Python session**. In Colab, make a working copy of the Tasks 1–2 notebook and append the cells from Tasks 3–4 and then Tasks 5–6 to that copy. The later parts use variables already in memory. A separate Colab tab opens a separate session.
 
-1. Python 3.10+ with: `numpy pandas scikit-learn torch matplotlib jupyter`.
-2. Run the notebooks in this order: `1_2`, then `3_4`, then `5_6`.
-   Notebook 3_4 saves the models (`models_34/mlp_42.pt`, `mlp_43.pt`,
-   `mlp_44.pt`). Notebook 5_6 loads them.
-3. Fixed seeds: split seed 42, MLP seeds 42, 43, 44.
+1. Start at **Assignment 1** in Tasks 1–2. Run the cells in order. The final cell creates `split_manifest.csv` in the working directory with one row ID and split name per cleaned flow.
+2. Run Tasks 3–4. This fits the baselines, trains the MLP, and writes saved model files and training results to `models_34/`.
+3. Run Tasks 5–6. This produces the model comparison, confusion matrix, per-attack recall, error examples, and the clean-versus-leaky comparison.
 
-Needs about 16 GB RAM. On our PC the whole pipeline runs in a few minutes.
+The split seed is `42`, and the MLP seeds are `42`, `43`, and `44`. Row IDs depend on the order in which the CSVs are combined. For a reproducible rerun, use a fixed file order before concatenation and keep the manifest from that run with its notebook outputs.
 
-## Pipeline
+## Evaluation
 
-1. Drop duplicate columns and `Destination Port`.
-2. Remove duplicate rows (630,958 copies and 622 rows with conflicting labels).
-3. Stratified split 70 / 15 / 15 (seed 42).
-4. Fit imputer, variance filter and scaler on the **train set only**
-   (69 features left).
-5. Check that no row appears in two splits (hash overlap = 0).
+- Clean pipeline. Drop duplicate columns and `Destination Port`, resolve duplicates before splitting, and stratify 70% train, 15% validation, and 15% test by original label. Fit median imputation, constant-feature filtering, and scaling on the training data. The overlap check compares feature-row hashes for each pair of splits.
+- Model selection. Compare models by validation average precision, reported as PR-AUC. Choose one threshold per model by maximizing validation F1 and apply it unchanged to test scores.
+- Leakage experiment. Keep duplicate rows and fit preprocessing to all rows before the split. Count exact test copies in training using both features and original labels. Use this experiment to illustrate leakage.
 
-## Models and evaluation rule
+## Saved outputs in this snapshot
 
-- Logistic Regression (balanced class weights)
-- HistGradientBoosting
-- MLP 69-64-32-1, dropout 0.15, 6,593 parameters
+| Notebook | What its saved output shows |
+| --- | --- |
+| Tasks 1-2 | 2,830,743 raw flows and 78 input features. After cleaning, the test split has 329,875 flows. The overlap check prints `[0, 0, 0]` before and after preprocessing. |
+| Tasks 3-4 | The MLP has 6,593 trainable parameters. Its mean validation average precision across three seeds is 0.9983335 with a sample standard deviation of 0.0000902. |
+| Tasks 5-6 | The saved clean test table has 310,154 flows and gives HistGradientBoosting a PR-AUC of 0.999336. The saved naive split contains 96,075 exact test copies in training out of 397,922 test rows (24.14%). |
 
-For each model, one threshold is chosen on the validation set (best F1) and
-used unchanged on the test set. The test set is scored once. The best model
-is chosen by validation PR-AUC.
-
-## Main results (test set)
-
-| Model | PR-AUC | F1 | False positive rate |
-|---|---|---|---|
-| Logistic Regression | 0.9737 | 0.933 | 1.33% |
-| Gradient Boosting | 0.9994 | 0.997 | 0.037% |
-| MLP (seed 44) | 0.9985 | 0.985 | 0.19% |
-
-- Boosting is best on validation and on test.
-- Weak spots: Bot (82 of 210 missed), and rare attacks
-  (Infiltration 3/5, SQL Injection 0/3, Heartbleed 0/1 found).
-
-## Task 6: leakage experiment
-
-A naive pipeline (no deduplication, preprocessing fitted on all data,
-random split of raw rows) gives slightly different numbers. 24.43% of its
-test rows have an exact copy in train. Its PR-AUC is 0.99984 vs 0.99939
-for the clean pipeline. The difference is small here, but the clean error
-is several times larger, so the naive numbers hide part of the error.
-
-
+The saved Tasks 5-6 outputs use a different split size from the saved Tasks 1-4 outputs. For a single end-to-end result, run all parts in one session and use the metrics, screenshots, and manifest produced by that run.
