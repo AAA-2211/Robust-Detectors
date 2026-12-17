@@ -1,7 +1,7 @@
 # DLC Assignment 1: Intrusion Detection on CIC-IDS2017
 
 Team: AAA
-Members: Alina Sherubayeva, Adiyana Marat, Alina Ashirova
+Members: Alina Sherubaeva, Adiyana, Alina Ashirova
 
 We build a leakage-free pipeline on CIC-IDS2017 and train three detectors
 (Logistic Regression, Gradient Boosting, MLP) for a binary task:
@@ -15,7 +15,7 @@ BENIGN = 0, any attack = 1.
 | `assignment1_3_4.ipynb` | Tasks 3-4: leakage-free split and preprocessing, baselines, MLP (3 seeds) |
 | `assignment1_5_6.ipynb` | Task 5: test evaluation and error analysis. Task 6: leakage experiment |
 | `report.pdf` | Report |
-| `split_manifest.csv` | Row IDs of the train / validation / test split |
+
 
 ## The dataset is not included
 
@@ -28,7 +28,7 @@ Set `DATA` in the first code cell to the folder with the 8 CSV files
 1. Python 3.10+ with: `numpy pandas scikit-learn torch matplotlib jupyter`.
 2. Run the notebooks in this order: `1_2`, then `3_4`, then `5_6`.
    Notebook 3_4 saves the models (`models_34/mlp_42.pt`, `mlp_43.pt`,
-   `mlp_44.pt`) and `split_manifest.csv`. Notebook 5_6 loads them.
+   `mlp_44.pt`). Notebook 5_6 loads them.
 3. Fixed seeds: split seed 42, MLP seeds 42, 43, 44.
 
 Needs about 16 GB RAM. On our PC the whole pipeline runs in a few minutes.
