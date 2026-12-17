@@ -72,6 +72,4 @@ test rows have an exact copy in train. Its PR-AUC is 0.99984 vs 0.99939
 for the clean pipeline. The difference is small here, but the clean error
 is several times larger, so the naive numbers hide part of the error.
 
-## AI use
 
-See Appendix B of the report.
