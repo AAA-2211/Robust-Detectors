@@ -1,0 +1,11 @@
+url,intent,technique,score,alert
+https://www.library.example/,legitimate,home,0.9999597,1
+https://campus.example/schedule,legitimate,calendar,0.99999964,1
+https://www.museum.example/en,legitimate,language,0.99926406,1
+https://arts.example/gallery/2026,legitimate,archive,1.0,1
+https://www.weather.example/today,legitimate,forecast,0.981979,1
+https://books.example/catalogue,legitimate,catalogue,0.99999845,1
+https://www.club.example/events,legitimate,calendar,0.9980665,1
+https://park.example/map,legitimate,directory,0.99999964,1
+https://www.coffee.example/menu,legitimate,menu,0.99965656,1
+https://school.example/library,legitimate,directory,0.99999964,1
