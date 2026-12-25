@@ -1,0 +1,4 @@
+split,blocks,normal,anomaly
+Train,105000,101926,3074
+Validation,22500,21841,659
+Test,22500,21841,659

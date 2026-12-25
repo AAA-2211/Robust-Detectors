@@ -1,0 +1,122 @@
+{
+  "dataset_provenance": {
+    "source": "Local HDFS_v1 CSV files supplied by user"
+  },
+  "seed": 42,
+  "sample_size": 150000,
+  "joined_blocks": 575061,
+  "sequence_stats": {
+    "median": 19.0,
+    "p95": 28.0,
+    "max": 277,
+    "distinct_event_ids": 27
+  },
+  "class_balance": {
+    "normal": 145608,
+    "anomaly": 4392
+  },
+  "splits": [
+    {
+      "split": "Train",
+      "blocks": 105000,
+      "normal": 101926,
+      "anomaly": 3074
+    },
+    {
+      "split": "Validation",
+      "blocks": 22500,
+      "normal": 21841,
+      "anomaly": 659
+    },
+    {
+      "split": "Test",
+      "blocks": 22500,
+      "normal": 21841,
+      "anomaly": 659
+    }
+  ],
+  "seen_test": 21650,
+  "unseen_test": 850,
+  "max_len": 28,
+  "train_truncated": 4338,
+  "vocab_size": 28,
+  "parameters": 16257,
+  "positive_weight": 33.15744957709824,
+  "best_epoch": 1,
+  "validation": {
+    "counts": {
+      "AP": 0.9520387306810366,
+      "threshold": 0.7600872532217654,
+      "F1": 0.9821162444113264
+    },
+    "GRU": {
+      "AP": 0.9832283100584781,
+      "threshold": 0.988819420337677,
+      "F1": 0.9703588143525741
+    }
+  },
+  "test": [
+    {
+      "model": "Counts + LR",
+      "subset": "All",
+      "blocks": 22500,
+      "threshold": 0.7600872532,
+      "AP": 0.9384578397,
+      "F1": 0.9770200148,
+      "FPR": 0.0014193489,
+      "TN": 21810,
+      "FP": 31,
+      "FN": 0,
+      "TP": 659
+    },
+    {
+      "model": "Counts + LR",
+      "subset": "Unseen",
+      "blocks": 850,
+      "threshold": 0.7600872532,
+      "AP": 0.8665574447,
+      "F1": 0.9417475728,
+      "FPR": 0.0365853659,
+      "TN": 632,
+      "FP": 24,
+      "FN": 0,
+      "TP": 194
+    },
+    {
+      "model": "GRU",
+      "subset": "All",
+      "blocks": 22500,
+      "threshold": 0.9888194203,
+      "AP": 0.986613666,
+      "F1": 0.9655172414,
+      "FPR": 4.57854e-05,
+      "TN": 21840,
+      "FP": 1,
+      "FN": 43,
+      "TP": 616
+    },
+    {
+      "model": "GRU",
+      "subset": "Unseen",
+      "blocks": 850,
+      "threshold": 0.9888194203,
+      "AP": 0.9662027521,
+      "F1": 0.8983050847,
+      "FPR": 0.0015243902,
+      "TN": 655,
+      "FP": 1,
+      "FN": 35,
+      "TP": 159
+    }
+  ],
+  "order_test": {
+    "original_AP": 0.986613665969495,
+    "shuffled_AP": 0.03838167906382571,
+    "change": -0.9482319869056692
+  },
+  "source_sha256": {
+    "Event_traces.csv": "68cd80eac007b28f5ca10d8acceb104d61067e74e1c4eef2c6c6015b2d769d3c",
+    "anomaly_label.csv": "1c711ed6c8848fc3243fb4d092f172f31d128c8a6ec7f26ebba72ab931885ed8",
+    "HDFS.log_templates.csv": "92e5200c9ddd9c38730d1a983c957e2a36b34cf8bd9434a6eba46932b1c3b1d4"
+  }
+}

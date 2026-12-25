@@ -1,0 +1,10 @@
+We recommend using the URL CNN and the log GRU for analyst review.
+Assuming one link per email and a phishing rate of one percent, we expect
+about 2.5 false alarms per 10,000 emails if our test false positive rate holds.
+The CNN flagged 5 of our 5 legitimate challenge links. This small check
+suggests that unusual URL formats can trigger unnecessary warnings.
+The GRU raised only one false alarm on 22,500 test blocks, but missed
+43 anomalies. We would keep existing monitoring in place.
+Before enabling automatic blocking, we would run both detectors in shadow
+mode for two weeks and ask analysts to review alerts and a random sample
+of unflagged inputs.

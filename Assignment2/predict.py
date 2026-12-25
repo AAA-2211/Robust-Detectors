@@ -1,42 +1,76 @@
-"""Offline inference. All URLs are strings. No network requests."""
-import argparse
+import sys
 from pathlib import Path
-from models import CNN, GRU, torch, pd, encode, scores
+import pandas as pds
+import torch
+from models import URLCNN, LogGRU
 
-ROOT = Path(__file__).resolve().parent
 
-def predict(frame):
-    kinds = [k for k in ('url','events') if k in frame]
-    if len(kinds) != 1:
-        raise ValueError("Provide exactly one column named url or events")
-    key = kinds[0]
-    if frame.empty or frame[key].isna().any():
-        raise ValueError('Expected non-empty rows')
-    rows = frame[key].tolist()
-    if key == 'url':
-        kind, cls = 'cnn', CNN
+def predict(input_file, output_file):
+    data = pds.read_csv(input_file, dtype=str, keep_default_na=False)
+    folder = Path(__file__).parent / "checkpoints"
+
+    if ("url" in data) == ("events" in data):
+        raise ValueError("Use one column named url or events.")
+    if "score" in data or "alert" in data:
+        raise ValueError("Use the original file without score and alert.")
+
+    if "url" in data:
+        column = "url"
+        name = "CNN"
+        saved = torch.load(folder / "cnn.pt", map_location="cpu", weights_only=True)
+        model = URLCNN(len(saved["vocab"]) + 2)
+        model.load_state_dict(saved["weights"])
+        limit = saved["L"]
     else:
-        kind, cls = 'gru', GRU
-        rows = [s.strip().strip('[]').replace(',', ' ').split() for s in rows]
-    saved = torch.load(ROOT/'checkpoints'/(kind+'.pt'),
-                       map_location='cpu', weights_only=True)
-    x = encode(rows, saved['vocab'], saved['L'])
-    net = cls(len(saved['vocab']) + 2)
-    net.load_state_dict(saved['weights'])
-    result = frame.copy()
-    result['score'] = scores(net, x)
-    result['alert'] = (result['score'] >= saved['threshold']).astype(int)
-    print(kind.upper(), 'threshold', round(saved['threshold'],7),
-          'rows',len(frame),'alerts',int(result.alert.sum()))
-    return result
+        column = "events"
+        name = "GRU"
+        saved = torch.load(folder / "gru.pt", map_location="cpu", weights_only=True)
+        model = LogGRU(len(saved["vocab"]) + 2)
+        model.load_state_dict(saved["state_dict"])
+        limit = saved["max_len"]
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('source')
-    parser.add_argument('destination')
-    args = parser.parse_args()
-    if Path(args.source).resolve() == Path(args.destination).resolve():
-        raise ValueError("Use a different output file")
-    frame = pd.read_csv(args.source,dtype=str,keep_default_na=False)
-    predict(frame).to_csv(args.destination,index=False)
+    vocab = saved["vocab"]
+    threshold = saved["threshold"]
+    model.eval()
+    scores = []
 
+    for start in range(0, len(data), 256):
+        batch = data[column].iloc[start:start + 256]
+        x = torch.zeros((len(batch), limit), dtype=torch.long)
+        lengths = []
+
+        for i, text in enumerate(batch):
+            if column == "url":
+                items = list(text)
+            else:
+                text = text.strip("[] ").replace(",", " ")
+                items = text.split()
+
+            if not text.strip() or not items:
+                raise ValueError("Empty input in data row " + str(start + i + 1))
+
+            items = items[:limit]
+            lengths.append(len(items))
+            for j, item in enumerate(items):
+                x[i, j] = vocab.get(item, 1)
+
+        with torch.no_grad():
+            if column == "url":
+                output = model(x)
+            else:
+                output = model(x, torch.tensor(lengths))
+            scores.extend(torch.sigmoid(output).tolist())
+
+    data["score"] = scores
+    data["alert"] = (data["score"] >= threshold).astype(int)
+    data.to_csv(output_file, index=False)
+
+    print("We checked", len(data), "rows with", name)
+    print("Validation threshold:", round(threshold, 6))
+    print("Alerts:", data["alert"].sum())
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit("Use python predict.py input.csv output.csv")
+    predict(sys.argv[1], sys.argv[2])

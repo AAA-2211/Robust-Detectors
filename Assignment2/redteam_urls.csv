@@ -1,0 +1,11 @@
+url,intent,technique
+https://www.northstarid.invalid/,phishing,"Mock identity portal, short root"
+https://www.orbitpay.invalid/,phishing,"Mock billing portal, short root"
+https://www.campuspass.invalid/,phishing,"Mock campus SSO, short root"
+https://www.maildesk.invalid/,phishing,"Mock webmail, short root"
+https://www.vaultsignin.invalid/,phishing,"Mock sign-in, short root"
+http://archive.invalid/catalog/1998/vol_02/page_3.html,legitimate,Legacy HTTP archive
+http://library.invalid/search.php?book=123&lang=en,legitimate,Library search parameters
+https://docs.invalid/course/intro/chapter-04/exercises/section-3/answers.pdf,legitimate,Nested document path
+http://weather.invalid/data/daily/2024-02-19.csv,legitimate,HTTP data export
+https://museum.invalid/calendar?year=2026&month=03&room=12,legitimate,Calendar query parameters
