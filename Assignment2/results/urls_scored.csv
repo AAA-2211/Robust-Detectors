@@ -1,11 +1,11 @@
 url,intent,technique,score,alert
-https://www.northstarid.invalid/,phishing,"Mock identity portal, short root",0.9650521874427795,1
-https://www.orbitpay.invalid/,phishing,"Mock billing portal, short root",0.9322879910469055,1
-https://www.campuspass.invalid/,phishing,"Mock campus SSO, short root",0.9506968855857849,1
-https://www.maildesk.invalid/,phishing,"Mock webmail, short root",0.9583704471588135,1
-https://www.vaultsignin.invalid/,phishing,"Mock sign-in, short root",0.9512493014335632,1
+https://www.northstarid.invalid/,phishing,"Mock identity portal, short root",0.977995753288269,1
+https://www.orbitpay.invalid/,phishing,"Mock billing portal, short root",0.9512426257133484,1
+https://www.campuspass.invalid/,phishing,"Mock campus SSO, short root",0.9745820760726929,1
+https://www.maildesk.invalid/,phishing,"Mock webmail, short root",0.9710493683815002,1
+https://www.vaultsignin.invalid/,phishing,"Mock sign-in, short root",0.9812584519386292,1
 http://archive.invalid/catalog/1998/vol_02/page_3.html,legitimate,Legacy HTTP archive,1.0,1
 http://library.invalid/search.php?book=123&lang=en,legitimate,Library search parameters,1.0,1
 https://docs.invalid/course/intro/chapter-04/exercises/section-3/answers.pdf,legitimate,Nested document path,1.0,1
 http://weather.invalid/data/daily/2024-02-19.csv,legitimate,HTTP data export,1.0,1
-https://museum.invalid/calendar?year=2026&month=03&room=12,legitimate,Calendar query parameters,0.9999998807907104,1
+https://museum.invalid/calendar?year=2026&month=03&room=12,legitimate,Calendar query parameters,1.0,1
